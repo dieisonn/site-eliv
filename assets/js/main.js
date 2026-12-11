@@ -124,7 +124,7 @@ const CONTATO = {
   });
 
   /* ---------- corujas: olhos seguem o mouse ---------- */
-  const eyeSets = $$('.hero__owl svg, .method__eye svg');
+  const eyeSets = $$('.hero__bigowl svg, .method__eye svg');
   const pupils = eyeSets.map(svg => ({ svg, p: $$('.pupil', svg) }));
   const lookAt = (x, y) => {
     pupils.forEach(({ svg, p }) => {
@@ -158,20 +158,11 @@ const CONTATO = {
   /* ---------- cursor ---------- */
   const cursor = $('.cursor');
   if (fine && !reduced) {
-    const dot = $('.cursor__dot'), ring = $('.cursor__ring'), label = $('.cursor__ring span');
-    const dx = gsap.quickTo(cursor, 'x', { duration: .12, ease: 'power3' });
-    const dy = gsap.quickTo(cursor, 'y', { duration: .12, ease: 'power3' });
-    const rx = gsap.quickTo(ring, 'x', { duration: .55, ease: 'power3' });
-    const ry = gsap.quickTo(ring, 'y', { duration: .55, ease: 'power3' });
-    window.addEventListener('mousemove', e => { cursor.classList.add('is-on'); dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
-    $$('[data-cursor]').forEach(el => {
-      el.addEventListener('mouseenter', () => { label.textContent = el.dataset.cursor; cursor.classList.add('is-hover'); });
-      el.addEventListener('mouseleave', () => cursor.classList.remove('is-hover'));
-    });
-    $$('a:not([data-cursor]), button').forEach(el => {
-      el.addEventListener('mouseenter', () => gsap.to(ring, { scale: 1.5, duration: .3 }));
-      el.addEventListener('mouseleave', () => gsap.to(ring, { scale: 1, duration: .3 }));
-    });
+    const dot = $('.cursor__dot');
+    const dx = gsap.quickTo(cursor, 'x', { duration: .15, ease: 'power3' });
+    const dy = gsap.quickTo(cursor, 'y', { duration: .15, ease: 'power3' });
+    window.addEventListener('mousemove', e => { cursor.classList.add('is-on'); dx(e.clientX); dy(e.clientY); }, { passive: true });
+    document.addEventListener('mouseleave', () => cursor.classList.remove('is-on'));
   } else if (cursor) cursor.remove();
 
   /* ---------- hero: split ---------- */
@@ -193,7 +184,7 @@ const CONTATO = {
   gsap.set(lPath, { strokeDasharray: len, strokeDashoffset: len });
   gsap.set('.rv-hero', { opacity: 0, y: 30 });
   gsap.set(chars, { yPercent: 110, rotate: 6 });
-  gsap.set('.hero__photo', { yPercent: 40, scale: .92, opacity: 0 });
+  gsap.set('.hero__bigowl', { yPercent: 50, scale: .85, rotate: -6, opacity: 0 });
   if (lenis) lenis.stop();
   window.scrollTo(0, 0);
 
@@ -208,7 +199,7 @@ const CONTATO = {
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 2.3)
     .set(loader, { display: 'none' })
     .to(chars, { yPercent: 0, rotate: 0, duration: 1.4, stagger: .05 }, 2.75)
-    .to('.hero__photo', { yPercent: 0, scale: 1, opacity: 1, duration: 1.6 }, 2.85)
+    .to('.hero__bigowl', { yPercent: 0, scale: 1, rotate: 0, opacity: 1, duration: 1.8, ease: 'elastic.out(1,.75)' }, 2.85)
     .to('.rv-hero', { opacity: 1, y: 0, duration: 1.2, stagger: .08 }, 3.15)
     .add(() => { lenis && lenis.start(); ScrollTrigger.refresh(); }, 3.2);
 
@@ -218,7 +209,7 @@ const CONTATO = {
   chars.forEach((c, i) => heroTl.to(c, { xPercent: (i - mid) * 22, yPercent: -Math.abs(i - mid) * 6, ease: 'none' }, 0));
   heroTl
     .to('.hero__title', { opacity: .25, ease: 'none' }, 0)
-    .to('.hero__photo', { yPercent: 12, scale: 1.08, ease: 'none' }, 0)
+    .to('.hero__bigowl', { yPercent: 25, scale: 1.12, ease: 'none' }, 0)
     .to('.hero__script', { yPercent: -60, ease: 'none' }, 0)
     .to('.hero__top', { yPercent: -80, opacity: 0, ease: 'none' }, 0);
 
@@ -253,25 +244,23 @@ const CONTATO = {
   });
 
   /* ---------- serviços: rolagem horizontal ---------- */
+  gsap.from('.services__intro h2', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.services', start: 'top 75%' } });
+  gsap.from('.services__intro p', { y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.services', start: 'top 70%' } });
+  ScrollTrigger.batch('.card', {
+    start: 'top 92%',
+    onEnter: batch => {
+      gsap.fromTo(batch, { y: 140, rotate: i => (i % 2 ? -4 : 4), opacity: 0, scale: .94 },
+        { y: 0, rotate: 0, opacity: 1, scale: 1, duration: 1.3, stagger: .12, ease: 'expo.out', overwrite: 'auto' });
+      batch.forEach((card, i) => gsap.fromTo($('.card__icon', card), { rotate: -180, scale: .3 }, { rotate: 0, scale: 1, duration: 1.4, delay: .15 + i * .12, ease: 'back.out(1.7)' }));
+    }
+  });
+  gsap.set('.card', { opacity: 0 });
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 901px)', () => {
-    const tr = $('.services__track');
-    const dist = () => tr.scrollWidth - innerWidth;
-    const h = gsap.to(tr, {
-      x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '.services', pin: '.services__pin', start: 'top top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
-    });
-    gsap.to('.services__progress i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.services', start: 'top top', end: () => '+=' + dist(), scrub: true } });
-    $$('.card').forEach(card => {
-      gsap.from(card, { rotate: 8, yPercent: 18, opacity: .2, ease: 'none',
-        scrollTrigger: { trigger: card, containerAnimation: h, start: 'left 100%', end: 'left 55%', scrub: true } });
-      gsap.from($('.card__icon', card), { rotate: -180, scale: .4, ease: 'none',
-        scrollTrigger: { trigger: card, containerAnimation: h, start: 'left 100%', end: 'left 50%', scrub: true } });
-    });
+  mm.add('(min-width: 1101px)', () => {
+    // coluna do meio "flutua" em outra velocidade enquanto rola
+    $$('.card:nth-child(3n+2)').forEach(card => gsap.fromTo(card, { yPercent: 10 }, { yPercent: -10, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } }));
   });
-  mm.add('(max-width: 900px)', () => {
-    $$('.card').forEach(card => gsap.from(card, { y: 80, opacity: 0, rotate: 3, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 90%' } }));
-  });
+  gsap.from('.services__end a', { y: 50, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.services__end', start: 'top 90%' } });
   if (fine) $$('.card').forEach(card => {
     card.addEventListener('mousemove', e => {
       const r = card.getBoundingClientRect();
